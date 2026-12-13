@@ -185,9 +185,9 @@
       const { data, error } = await db.from('bookings').select('*').neq('status', 'cancelled').order('booking_date', { ascending: true }).order('start_hour', { ascending: true });
       if (!error && data) {
         allBookings = data;
-        renderRigs();
-        renderAdminTable();
-      }
+         }
+      renderRigs();
+      renderAdminTable();
     }
 
     function isRigBusy(rigNum, date, startH, dur) {
