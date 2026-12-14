@@ -164,33 +164,42 @@
     dateInput.value = today;
     dateInput.min = today;
 
-    const startHourSelect = document.getElementById('start-hour');
-    for (let h = 11; h <= 26; h++) {
+        const startHourSelect = document.getElementById('start-hour');
+    for (let m = 11 * 60; m <= 26 * 60 + 30; m += 30) {
       const opt = document.createElement('option');
-      opt.value = h;
-      opt.textContent = h >= 24 ? '0' + (h - 24) + ':00 (ตี ' + (h - 24) + ')' : h + ':00 น.';
+      opt.value = m;
+      opt.textContent = formatHour(m) + ' น.';
       startHourSelect.appendChild(opt);
     }
 
     const durationSelect = document.getElementById('duration');
-    for (let d = 1; d <= 12; d++) {
+    for (let d = 60; d <= 12 * 60; d += 30) {
       const opt = document.createElement('option');
       opt.value = d;
-      let label = d + ' ชั่วโมง';
-      if (d === 5) label += ' (โปร 450฿)';
-      if (d === 10) label += ' (โปรเหมา 800฿)';
+      const hrs = Math.floor(d / 60);
+      const mins = d % 60;
+      let label = hrs + ' ชม.' + (mins > 0 ? ' ' + mins + ' นาที' : '');
+      if (d === 300) label += ' (โปร 450฿)';
+      if (d === 600) label += ' (โปรเหมา 800฿)';
       opt.textContent = label;
       durationSelect.appendChild(opt);
     }
 
-    function calculatePricePerRig(hours) {
-      if (hours >= 10) return 800 + (hours - 10) * 100;
-      if (hours >= 5) return 450 + (hours - 5) * 100;
-      return hours * 100;
+    function calculatePricePerRig(totalMins) {
+      const hours = totalMins / 60;
+      if (hours >= 10) return Math.round(800 + (hours - 10) * 100);
+      if (hours >= 5) return Math.round(450 + (hours - 5) * 100);
+      return Math.round(hours * 100);
     }
 
-    function formatHour(h) {
-      return h >= 24 ? '0' + (h - 24) + ':00' : h + ':00';
+    function formatHour(val) {
+      const totalMins = val < 100 ? val * 60 : val;
+      const rawH = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      const h = rawH >= 24 ? rawH - 24 : rawH;
+      const hh = h < 10 ? '0' + h : '' + h;
+      const mm = m < 10 ? '0' + m : '' + m;
+      return hh + ':' + mm;
     }
 
     async function fetchBookings() {
@@ -204,7 +213,12 @@
 
     function isRigBusy(rigNum, date, startH, dur) {
       const endH = startH + dur;
-            return allBookings.some(b => b.status !== 'cancelled' && b.status !== 'no_show' && b.booking_date === date && b.rig_number === rigNum && startH < (b.start_hour + b.duration_hours) && endH > b.start_hour);
+      return allBookings.some(b => {
+        if (b.status === 'cancelled' || b.status === 'no_show') return false;
+        const bStart = b.start_hour < 100 ? b.start_hour * 60 : b.start_hour;
+        const bDur = b.duration_hours < 30 ? b.duration_hours * 60 : b.duration_hours;
+        return b.booking_date === date && b.rig_number === rigNum && startH < (bStart + bDur) && endH > bStart;
+      });
     }
 
     function renderRigs() {
@@ -215,7 +229,7 @@
       const dur = parseInt(durationSelect.value);
       const endH = startH + dur;
 
-      document.getElementById('late-night-notice').classList.toggle('hidden', endH <= 24);
+      document.getElementById('late-night-notice').classList.toggle('hidden', endH <= 1440);
 
       for (let i = 1; i <= 7; i++) {
         const busy = isRigBusy(i, date, startH, dur);
@@ -247,7 +261,7 @@
       const startH = parseInt(startHourSelect.value);
       const dur = parseInt(durationSelect.value);
       document.getElementById('summary-date').textContent = dateInput.value;
-      document.getElementById('summary-time').textContent = formatHour(startH) + ' - ' + formatHour(startH + dur) + ' น. (' + dur + ' ชม.)';
+      document.getElementById('summary-time').textContent = formatHour(startH) + ' - ' + formatHour(startH + dur) + ' น. (' + durationSelect.options[durationSelect.selectedIndex].text.split(' (')[0] + ')';
       document.getElementById('summary-rigs').textContent = selectedRigs.length > 0 ? selectedRigs.map(r => 'Rig #' + r).join(', ') : 'ยังไม่ได้เลือก';
       document.getElementById('summary-price').textContent = (calculatePricePerRig(dur) * selectedRigs.length).toLocaleString() + ' ฿';
     }
@@ -259,8 +273,8 @@
       const endH = startH + dur;
 
       if (selectedRigs.length === 0) return alert('กรุณาเลือกเครื่อง Simulator อย่างน้อย 1 เครื่องครับ');
-      if (endH > 27) return alert('ร้านเปิดให้บริการสูงสุดถึงเวลา 03:00 น. กรุณาลดจำนวนชั่วโมงครับ');
-      if (endH > 24 && selectedRigs.length < 2) return alert('สำหรับการเล่นหลังเที่ยงคืน (00:00 - 03:00 น.) ต้องจองพร้อมกัน 2 เครื่องขึ้นไปครับ');
+      if (endH > 1620) return alert('ร้านเปิดให้บริการสูงสุดถึงเวลา 03:00 น. กรุณาลดจำนวนชั่วโมงครับ');
+      if (endH > 1440 && selectedRigs.length < 2) return alert('สำหรับการเล่นหลังเที่ยงคืน (00:00 - 03:00 น.) ต้องจองพร้อมกัน 2 เครื่องขึ้นไปครับ');
 
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
@@ -319,6 +333,9 @@
         let historyTag = '';
         if (noShowCount > 0) historyTag += '<span class="ml-1 bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded">⚠️ เคยไม่มา ' + noShowCount + ' ครั้ง</span>';
         if (comeCount > 0) historyTag += '<span class="ml-1 bg-emerald-800 text-emerald-200 text-[10px] px-1.5 py-0.5 rounded">มาแล้ว ' + comeCount + ' ครั้ง</span>';
+        const bStart = b.start_hour < 100 ? b.start_hour * 60 : b.start_hour;
+        const bDur = b.duration_hours < 30 ? b.duration_hours * 60 : b.duration_hours;
+        const durText = Math.floor(bDur / 60) + ' ชม.' + (bDur % 60 > 0 ? ' ' + (bDur % 60) + ' น.' : '');
 
         let statusBadge = '<span class="bg-amber-950 text-amber-400 px-2 py-1 rounded text-xs">⏳ รอเข้าเล่น</span>';
         if (b.status === 'completed') statusBadge = '<span class="bg-emerald-950 text-emerald-400 px-2 py-1 rounded text-xs">✅ มาแล้ว</span>';
@@ -327,7 +344,7 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = '<td class="p-3">' + b.booking_date + '</td>' +
-          '<td class="p-3">' + formatHour(b.start_hour) + ' - ' + formatHour(b.start_hour + b.duration_hours) + ' (' + b.duration_hours + ' ชม.)</td>' +
+          '<td class="p-3">' + formatHour(bStart) + ' - ' + formatHour(bStart + bDur) + ' (' + durText + ')</td>' +
           '<td class="p-3 font-bold text-red-400">RIG #' + b.rig_number + '</td>' +
           '<td class="p-3">' + b.customer_name + historyTag + '<br><span class="text-xs text-slate-400">' + b.phone + '</span></td>' +
           '<td class="p-3 text-emerald-400 font-semibold">' + b.total_price + ' ฿</td>' +
