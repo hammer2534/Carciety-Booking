@@ -23,6 +23,8 @@
         <span class="text-amber-400 font-semibold">โปรรายวัน:</span> 1 ชม. 100฿ | 5 ชม. 450฿ | 10 ชม. 800฿
       </div>
       <div class="flex items-center gap-2">
+                <button onclick="switchPage('booking')" id="tab-booking" class="bg-red-600 text-white font-bold px-3 py-2 rounded-lg text-xs transition">🎮 จองคิว</button>
+        <button onclick="switchPage('event')" id="tab-event" class="bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition">🏆 กิจกรรมแข่งขัน</button>
         <a href="https://www.facebook.com/people/Carciety/61583597111947/?mibextid=wwXIfr&rdid=Yurdjz6qUvXzrSZo&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1A4Sm5aME5%2F%3Fmibextid%3DwwXIfr" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-medium transition">เพจ Facebook</a>
         <button onclick="openAdminLogin()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg text-xs font-medium transition">Admin</button>
       </div>
@@ -111,6 +113,58 @@
       </div>
     </div>
   </main>
+  <section id="event-view" class="hidden max-w-5xl mx-auto w-full px-4 py-6 flex-grow">
+    <div class="bg-slate-800/90 border-2 border-amber-500/60 rounded-2xl p-6 shadow-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        
+        <div class="lg:col-span-5">
+          <img src="event.jpg" alt="THE GREEN HELL TIME ATTACK" class="w-full rounded-xl border border-slate-700 shadow-md">
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-bold">🏆 กิจกรรมประจำเดือน (10 ธ.ค. 69 - 10 ม.ค. 70)</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-2">THE GREEN HELL TIME ATTACK</h2>
+            <p class="text-sm text-slate-300 mt-1">สนาม: <b class="text-amber-400">Nürburgring (Nordschleife + GP)</b> | รถ: <b class="text-amber-400">GT3</b></p>
+            <p class="text-sm text-emerald-400 font-semibold mt-1">ชิงเงินรางวัลรวม 5,000 บาท (1st: 2,500฿ | 2nd: 1,500฿ | 3rd: 1,000฿)</p>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4">
+            <h3 class="text-sm font-bold text-amber-400 mb-3">⏱️ อันดับผู้ทำเวลาดีที่สุด (Top 3 Leaderboard)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              
+              <div class="bg-slate-800 border border-amber-500/50 rounded-xl p-3 text-center">
+                <div class="text-xs font-bold text-amber-400 mb-2">🥇 อันดับ 1 (2,500฿)</div>
+                <img src="top1.jpg" alt="อันดับ 1" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-amber-400 mb-2">
+                <div class="font-bold text-white text-sm">รอผู้ท้าชิง</div>
+                <div class="text-xs text-emerald-400 font-mono mt-0.5">--:--.---</div>
+              </div>
+
+              <div class="bg-slate-800 border border-slate-600 rounded-xl p-3 text-center">
+                <div class="text-xs font-bold text-slate-300 mb-2">🥈 อันดับ 2 (1,500฿)</div>
+                <img src="top2.jpg" alt="อันดับ 2" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-slate-400 mb-2">
+                <div class="font-bold text-white text-sm">รอผู้ท้าชิง</div>
+                <div class="text-xs text-emerald-400 font-mono mt-0.5">--:--.---</div>
+              </div>
+
+              <div class="bg-slate-800 border border-amber-700/50 rounded-xl p-3 text-center">
+                <div class="text-xs font-bold text-amber-600 mb-2">🥉 อันดับ 3 (1,000฿)</div>
+                <img src="top3.jpg" alt="อันดับ 3" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-amber-700 mb-2">
+                <div class="font-bold text-white text-sm">รอผู้ท้าชิง</div>
+                <div class="text-xs text-emerald-400 font-mono mt-0.5">--:--.---</div>
+              </div>
+
+            </div>
+          </div>
+
+          <button onclick="switchPage('booking')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition">
+            🏎️ จองคิวซ้อมเพื่อลงแข่งรายการนี้
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
 
   <section id="admin-view" class="hidden max-w-5xl mx-auto w-full px-4 py-6 flex-grow">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -366,6 +420,18 @@
     dateInput.onchange = () => { selectedRigs = []; renderRigs(); };
     startHourSelect.onchange = () => { selectedRigs = []; renderRigs(); };
     durationSelect.onchange = () => { selectedRigs = []; renderRigs(); };
+    function switchPage(page) {
+      document.getElementById('customer-view').classList.toggle('hidden', page !== 'booking');
+      document.getElementById('event-view').classList.toggle('hidden', page !== 'event');
+      document.getElementById('admin-view').classList.add('hidden');
+
+      document.getElementById('tab-booking').className = page === 'booking'
+        ? 'bg-red-600 text-white font-bold px-3 py-2 rounded-lg text-xs transition'
+        : 'bg-slate-700 hover:bg-red-600 text-slate-200 font-bold px-3 py-2 rounded-lg text-xs transition';
+      document.getElementById('tab-event').className = page === 'event'
+        ? 'bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition'
+        : 'bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition';
+    }
 
     fetchBookings();
   </script>
