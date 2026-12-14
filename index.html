@@ -217,7 +217,7 @@
 
       document.getElementById('late-night-notice').classList.toggle('hidden', endH <= 24);
 
-      for (let i = 1; i <= 8; i++) {
+      for (let i = 1; i <= 7; i++) {
         const busy = isRigBusy(i, date, startH, dur);
         if (busy) selectedRigs = selectedRigs.filter(r => r !== i);
         const isSelected = selectedRigs.includes(i);
@@ -225,7 +225,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = busy;
-        btn.className = 'p-4 rounded-xl border text-left transition flex flex-col justify-between h-24 ' + (
+        btn.className = 'p-4 rounded-xl border text-left transition flex flex-col justify-between h-44 ' + (
           busy ? 'bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed'
           : isSelected ? 'bg-red-600/20 border-red-500 text-white' : 'bg-slate-900 border-slate-700 hover:border-slate-500 text-slate-200'
         );
@@ -233,8 +233,7 @@
         const badgeClass = busy ? 'bg-red-950 text-red-400' : isSelected ? 'bg-red-600 text-white' : 'bg-emerald-950 text-emerald-400';
         const badgeText = busy ? 'ไม่ว่าง' : isSelected ? 'เลือกแล้ว' : 'ว่าง';
 
-        btn.innerHTML = '<div class="flex justify-between items-center w-full"><span class="font-bold text-base">RIG #' + i + '</span><span class="text-xs px-2 py-0.5 rounded-full ' + badgeClass + '">' + badgeText + '</span></div><span class="text-xs text-slate-400">Racing Simulator</span>';
-
+        btn.innerHTML = '<img src="rig' + i + '.jpg" class="w-full h-24 object-cover rounded-lg mb-2">' + '<div class="flex justify-between items-center w-full"><span class="font-bold text-base">RIG #' + i + '</span><span class="text-xs px-2 py-0.5 rounded-full ' + badgeClass + '">' + badgeText + '</span></div>';
         btn.onclick = () => {
           selectedRigs = selectedRigs.includes(i) ? selectedRigs.filter(r => r !== i) : [...selectedRigs, i].sort((a, b) => a - b);
           renderRigs();
