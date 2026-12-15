@@ -161,18 +161,26 @@
             🏎️ จองคิวซ้อมเพื่อลงแข่งรายการนี้
           </button>
         </div>
-      <div class="mt-6 pt-6 border-t border-slate-700">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-          <h3 class="text-lg font-bold text-emerald-400">📡 ตารางเวลาสดจากเซิร์ฟเวอร์ (Live Timing เรียลไทม์)</h3>
-          <a href="https://emperorservers.com" target="_blank" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg transition">เปิดดูเต็มจอ ↗</a>
-        </div>
-        <div class="w-full h-[550px] rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
-          <iframe src="https://emperorservers.com" class="w-full h-full border-0" loading="lazy"></iframe>
-        </div>
-      </div>
+              
 
+        
       </div>
     </div>
+        <div class="mt-6 bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+        <h3 class="text-lg font-bold text-emerald-400">📡 ตารางเวลาสดจากเซิร์ฟเวอร์ (Live Timing เรียลไทม์)</h3>
+        <a id="live-btn" target="_blank" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg transition">เปิดดูตารางเต็มจอ ↗</a>
+      </div>
+      <div class="w-full h-[550px] rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+        <iframe id="live-frame" class="w-full h-full border-0" loading="lazy"></iframe>
+      </div>
+    </div>
+    <script>
+      const liveUrl = 'https://raccingclub02.' + 'emperorservers.com' + '/live-timing';
+      document.getElementById('live-btn').href = liveUrl;
+      document.getElementById('live-frame').src = liveUrl;
+    </script>
+
   </section>
   <section id="news-view" class="hidden max-w-5xl mx-auto w-full px-4 py-6 flex-grow">
     <div class="space-y-6">
