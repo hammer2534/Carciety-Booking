@@ -24,7 +24,7 @@
       </div>
       <div class="flex items-center gap-2">
                 <button onclick="switchPage('booking')" id="tab-booking" class="bg-red-600 text-white font-bold px-3 py-2 rounded-lg text-xs transition">🎮 จองคิว</button>
-        <button onclick="switchPage('event')" id="tab-event" class="bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition">🏆 กิจกรรมแข่งขัน</button>
+        <button onclick="switchPage('event')" id="tab-event" class="bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition">🏆 กิจกรรมแข่งขัน</button><button onclick="switchPage('news')" id="tab-news" class="bg-slate-700 hover:bg-sky-500 hover:text-slate-950 text-sky-400 font-bold px-3 py-2 rounded-lg text-xs transition">📰 ข่าวสาร E-Racing</button>
         <a href="https://www.facebook.com/people/Carciety/61583597111947/?mibextid=wwXIfr&rdid=Yurdjz6qUvXzrSZo&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1A4Sm5aME5%2F%3Fmibextid%3DwwXIfr" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-medium transition">เพจ Facebook</a>
         <button onclick="openAdminLogin()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg text-xs font-medium transition">Admin</button>
       </div>
@@ -162,6 +162,37 @@
           </button>
         </div>
 
+      </div>
+    </div>
+  </section>
+  <section id="news-view" class="hidden max-w-5xl mx-auto w-full px-4 py-6 flex-grow">
+    <div class="space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-sky-400">📰 ข่าวสารและรายการแข่ง E-Racing</h2>
+          <p class="text-xs text-slate-400">อัปเดตรายการแข่งขัน Assetto Corsa, ACC และ F1 25 ในประเทศไทยอัตโนมัติ</p>
+        </div>
+        <button onclick="fetchNews()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs">🔄 รีเฟรชข่าวล่าสุด</button>
+      </div>
+
+      <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
+        <h3 class="text-base font-bold text-amber-400 mb-3">🏁 แหล่งรวมข่าวแข่ง Sim Racing ในไทย (อัปเดตล่าสุดจากผู้จัด)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <a href="https://facebook.com" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 p-3.5 rounded-xl block transition">
+            <div class="font-bold text-white mb-1">eMotorsport Thailand ↗</div>
+            <div class="text-slate-400">ผู้จัดแข่งหลักรายการใหญ่ AC, ACC และ Gran Turismo ในไทย</div>
+          </a>
+          <a href="https://facebook.com" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 p-3.5 rounded-xl block transition">
+            <div class="font-bold text-sky-400 mb-1">Assetto Corsa / ACC Thailand ↗</div>
+            <div class="text-slate-400">กลุ่มรวมลีกแข่ง TSRL, APMC และเซิร์ฟเวอร์ซ้อมในไทย</div>
+          </a>
+          <a href="https://facebook.com" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 p-3.5 rounded-xl block transition">
+            <div class="font-bold text-emerald-400 mb-1">SimRacer & F1 League Thailand ↗</div>
+            <div class="text-slate-400">ติดตามตารางแข่งลีก F1 25 และทัวร์นาเมนต์ออนไลน์</div>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -420,9 +451,10 @@
     dateInput.onchange = () => { selectedRigs = []; renderRigs(); };
     startHourSelect.onchange = () => { selectedRigs = []; renderRigs(); };
     durationSelect.onchange = () => { selectedRigs = []; renderRigs(); };
-    function switchPage(page) {
+       function switchPage(page) {
       document.getElementById('customer-view').classList.toggle('hidden', page !== 'booking');
       document.getElementById('event-view').classList.toggle('hidden', page !== 'event');
+      document.getElementById('news-view').classList.toggle('hidden', page !== 'news');
       document.getElementById('admin-view').classList.add('hidden');
 
       document.getElementById('tab-booking').className = page === 'booking'
@@ -431,6 +463,37 @@
       document.getElementById('tab-event').className = page === 'event'
         ? 'bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition'
         : 'bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition';
+      document.getElementById('tab-news').className = page === 'news'
+        ? 'bg-sky-500 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition'
+        : 'bg-slate-700 hover:bg-sky-500 hover:text-slate-950 text-sky-400 font-bold px-3 py-2 rounded-lg text-xs transition';
+
+      if (page === 'news') fetchNews();
+    }
+
+    async function fetchNews() {
+      const grid = document.getElementById('news-grid');
+      grid.innerHTML = '<div class="text-slate-400 text-sm">กำลังโหลดข่าวสารล่าสุด...</div>';
+      const { data, error } = await db.from('news').select('*').order('created_at', { ascending: false }).limit(10);
+      if (error || !data || data.length === 0) {
+        grid.innerHTML = '<div class="text-slate-400 text-sm">ยังไม่มีข่าวสารเพิ่มเติมในขณะนี้</div>';
+        return;
+      }
+      grid.innerHTML = '';
+      data.forEach(item => {
+        const dateStr = new Date(item.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+        const linkBtn = item.source_url
+          ? '<a href="' + item.source_url + '" target="_blank" class="w-fit text-xs bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg transition">อ่านรายละเอียด / สมัครแข่ง ↗</a>'
+          : '<button onclick="switchPage(\'booking\')" class="w-fit text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-2 rounded-lg transition">จองคิวซ้อมที่ร้าน →</button>';
+
+        const card = document.createElement('article');
+        card.className = 'bg-slate-800/90 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between space-y-4';
+        card.innerHTML = '<div class="space-y-2">' +
+          '<div class="flex items-center gap-2 text-xs"><span class="bg-sky-600/20 text-sky-400 border border-sky-500/30 px-2.5 py-0.5 rounded-full font-semibold">' + item.tag + '</span><span class="text-slate-400">' + dateStr + '</span></div>' +
+          '<h3 class="text-lg font-bold text-white">' + item.title + '</h3>' +
+          '<p class="text-sm text-slate-300 leading-relaxed">' + item.summary + '</p>' +
+          '</div>' + linkBtn;
+        grid.appendChild(card);
+      });
     }
 
     fetchBookings();
