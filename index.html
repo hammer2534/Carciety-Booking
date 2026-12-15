@@ -470,16 +470,28 @@
       if (page === 'news') fetchNews();
     }
 
-    async function fetchNews() {
+        async function fetchNews() {
       const grid = document.getElementById('news-grid');
       grid.innerHTML = '<div class="text-slate-400 text-sm">กำลังโหลดข่าวสารล่าสุด...</div>';
-      const { data, error } = await db.from('news').select('*').order('created_at', { ascending: false }).limit(10);
+      const { data, error } = await db.from('news').select('*').order('created_at', { ascending: false }).limit(30);
       if (error || !data || data.length === 0) {
         grid.innerHTML = '<div class="text-slate-400 text-sm">ยังไม่มีข่าวสารเพิ่มเติมในขณะนี้</div>';
         return;
       }
+
+      const uniqueNews = [];
+      const seenTitles = new Set();
+      for (const item of data) {
+        const cleanTitle = (item.title || '').trim();
+        if (cleanTitle && !seenTitles.has(cleanTitle)) {
+          seenTitles.add(cleanTitle);
+          uniqueNews.push(item);
+        }
+        if (uniqueNews.length >= 6) break;
+      }
+
       grid.innerHTML = '';
-      data.forEach(item => {
+      uniqueNews.forEach(item => {
         const dateStr = new Date(item.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
         const linkBtn = item.source_url
           ? '<a href="' + item.source_url + '" target="_blank" class="w-fit text-xs bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg transition">อ่านรายละเอียด / สมัครแข่ง ↗</a>'
