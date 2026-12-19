@@ -703,23 +703,95 @@
     dateInput.onchange = () => { selectedRigs = []; renderRigs(); };
     startHourSelect.onchange = () => { selectedRigs = []; renderRigs(); };
     durationSelect.onchange = () => { selectedRigs = []; renderRigs(); };
-       function switchPage(page) {
+           const MAJOR_SHEET_CSV_URL = 'ใส่ลิงก์_CSV_จาก_GOOGLE_SHEETS_ที่นี่';
+    const MAJOR_YT_URL = '';
+
+    function openPosterModal(src) {
+      document.getElementById('poster-modal-img').src = src;
+      document.getElementById('poster-modal').classList.remove('hidden');
+    }
+
+    function switchPage(page) {
       document.getElementById('customer-view').classList.toggle('hidden', page !== 'booking');
       document.getElementById('event-view').classList.toggle('hidden', page !== 'event');
       document.getElementById('news-view').classList.toggle('hidden', page !== 'news');
+      document.getElementById('major-view').classList.toggle('hidden', page !== 'major');
       document.getElementById('admin-view').classList.add('hidden');
 
       document.getElementById('tab-booking').className = page === 'booking'
-        ? 'bg-red-600 text-white font-bold px-3 py-2 rounded-lg text-xs transition'
-        : 'bg-slate-700 hover:bg-red-600 text-slate-200 font-bold px-3 py-2 rounded-lg text-xs transition';
+        ? 'bg-red-600 text-white font-bold px-3.5 py-2 rounded-full text-xs shadow-lg shadow-red-600/25 transition'
+        : 'bg-slate-800/90 hover:bg-red-600 text-slate-200 border border-slate-700 font-bold px-3.5 py-2 rounded-full text-xs transition';
       document.getElementById('tab-event').className = page === 'event'
-        ? 'bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition'
-        : 'bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition';
+        ? 'bg-amber-500 text-slate-950 font-bold px-3.5 py-2 rounded-full text-xs transition'
+        : 'bg-slate-800/90 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-slate-700 font-bold px-3.5 py-2 rounded-full text-xs transition';
+      document.getElementById('tab-major').className = page === 'major'
+        ? 'bg-purple-600 text-white font-bold px-3.5 py-2 rounded-full text-xs transition'
+        : 'bg-slate-800/90 hover:bg-purple-600 hover:text-white text-purple-300 border border-slate-700 font-bold px-3.5 py-2 rounded-full text-xs transition';
       document.getElementById('tab-news').className = page === 'news'
-        ? 'bg-sky-500 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition'
-        : 'bg-slate-700 hover:bg-sky-500 hover:text-slate-950 text-sky-400 font-bold px-3 py-2 rounded-lg text-xs transition';
+        ? 'bg-sky-500 text-slate-950 font-bold px-3.5 py-2 rounded-full text-xs transition'
+        : 'bg-slate-800/90 hover:bg-sky-500 hover:text-slate-950 text-sky-400 border border-slate-700 font-bold px-3.5 py-2 rounded-full text-xs transition';
 
       if (page === 'news') fetchNews();
+      if (page === 'major') fetchMajorPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toYouTubeEmbed(url) {
+      if (!url) return '';
+      const match = url.trim().match(/(?:v=|youtu\.be\/|live\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return match ? 'https://youtube.com' + match[1] : '';
+    }
+
+    async function fetchMajorPage() {
+      const ytWrap = document.getElementById('major-yt-wrap');
+      const embedUrl = toYouTubeEmbed(MAJOR_YT_URL);
+      if (embedUrl) {
+        ytWrap.innerHTML = '<iframe src="' + embedUrl + '" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+      }
+
+      const grid = document.getElementById('major-standings-grid');
+      if (!MAJOR_SHEET_CSV_URL || MAJOR_SHEET_CSV_URL.includes('ใส่ลิงก์')) {
+        grid.innerHTML = '<div class="text-slate-400 text-sm col-span-full bg-slate-950/60 border border-slate-800 rounded-2xl p-4">📋 <b>รอเชื่อมต่อตารางคะแนน:</b> เปิด Google Sheets ตารางคะแนน > กด <b>File > Share > Publish to web</b> > เลือกเป็น <b>Comma-separated values (.csv)</b> แล้วนำลิงก์มาวางในตัวแปร <code>MAJOR_SHEET_CSV_URL</code></div>';
+        return;
+      }
+
+      grid.innerHTML = '<div class="text-slate-400 text-sm col-span-full">กำลังโหลดตารางคะแนน 16 อันดับ...</div>';
+      try {
+        const res = await fetch(MAJOR_SHEET_CSV_URL + (MAJOR_SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const text = await res.text();
+        const lines = text.trim().split(/\r?\n/).slice(1, 17);
+        const drivers = lines.map(line => {
+          const cols = line.split(',');
+          return {
+            name: (cols[0] || '').replace(/^"|"$/g, '').trim(),
+            car: (cols[1] || 'GT3 Class').replace(/^"|"$/g, '').trim(),
+            photo: (cols[2] || 'rig1.jpg').replace(/^"|"$/g, '').trim(),
+            points: parseFloat((cols[cols.length - 1] || '0').replace(/^"|"$/g, '')) || 0
+          };
+        }).filter(d => d.name).sort((a, b) => b.points - a.points);
+
+        grid.innerHTML = '';
+        drivers.forEach((d, idx) => {
+          const pos = idx + 1;
+          const badgeColor = pos === 1 ? 'border-amber-400 bg-amber-500/10' : pos === 2 ? 'border-slate-300 bg-slate-800/90' : pos === 3 ? 'border-amber-700 bg-slate-800/90' : 'border-slate-700/80 bg-slate-900/80';
+          const card = document.createElement('div');
+          card.className = 'border rounded-2xl p-3.5 flex items-center gap-3 ' + badgeColor;
+          card.innerHTML =
+            '<div class="font-digital text-sm font-black w-7 text-center text-amber-400 shrink-0">#' + pos + '</div>' +
+            '<img src="' + d.photo + '" alt="' + d.name + '" onerror="this.src=\'rig1.jpg\'" class="w-12 h-12 rounded-full object-cover border border-slate-500 shrink-0">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="text-sm font-bold text-white truncate">' + d.name + '</div>' +
+              '<div class="text-xs text-slate-400 truncate">' + d.car + '</div>' +
+            '</div>' +
+            '<div class="text-right shrink-0">' +
+              '<div class="font-digital text-base font-black text-emerald-400 leading-none">' + d.points + '</div>' +
+              '<div class="text-[10px] text-slate-400 mt-1">PTS</div>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        grid.innerHTML = '<div class="text-red-400 text-sm col-span-full">ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้ กรุณาตรวจสอบว่ากด Publish to web เป็น CSV แล้ว</div>';
+      }
     }
 
         async function fetchNews() {
